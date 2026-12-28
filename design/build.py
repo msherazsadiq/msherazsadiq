@@ -157,30 +157,65 @@ save('hero-small', 720, 1160, b + G(scene(), 44, 474, .98), ALT, BLUE)
 # ---------- Panelark ----------
 MARK = '<path d="M14 24V3A21 21 0 0 1 35 24Z" fill="#FFC533"/><path d="M14 24H45A31 31 0 0 1 14 55Z" fill="#2F6BF2"/><path d="M14 38V55H0A17 17 0 0 1 14 38Z" fill="#39C3F2"/><path d="M37 24V15A9 9 0 0 1 55 15V24Z" fill="#FF5D73"/><path d="M55 14L64 19L55 24Z" fill="#FF9338"/><circle cx="46" cy="15.5" r="2.3" fill="#fff"/>'
 
+GR, GD, GL = '#2f9e62', '#1f7a49', '#5cc58a'
+
+def pot(c='#ff9338', d='#e07518'):
+    return D('M-19 0H19L14 30Q13 34 9 34H-9Q-13 34 -14 30Z', c) + D('M4 0H19L14 30Q13 34 9 34H2Z', d) + R(-22, -6, 44, 10, 4, c) + D('M4 -6H18Q22 -6 22 -2V0Q22 4 18 4H4Z', d)
+
+def leaf(x, y, rot, k, c):  # one monstera leaf, stem end at x, y
+    d = 'M0 0C-10 -2 -22 -8 -22 -22L-12 -20L-21 -28C-19 -38 -10 -45 0 -50C10 -45 19 -38 21 -28L12 -20L22 -22C22 -8 10 -2 0 0Z'
+    return f'<g transform="translate({x} {y}) rotate({rot}) scale({k})">{D(d, c)}{D("M0 -2V-42M0 -14L-11 -24M0 -14L11 -24M0 -25L-9 -34M0 -25L9 -34", stroke="#ffffff55", sw=2)}</g>'
+
+def monstera():
+    st = D('M0 0C-2 -20 -14 -28 -20 -34M0 0C2 -20 14 -28 20 -36M0 0V-46', stroke=GD, sw=3.5)
+    return st + leaf(-16, -26, -52, .8, GD) + leaf(17, -27, 50, .84, GR) + leaf(-6, -42, -16, .82, GL) + leaf(8, -46, 18, .8, GR) + pot()
+
+def snake():
+    b = ''
+    for x, h, r, c in ((-9, 56, -14, GD), (10, 60, 13, GD), (-3, 76, -4, GR), (5, 50, 6, GL)):
+        b += f'<g transform="translate({x} 0) rotate({r})">{D(f"M-6 0C-9 {-h*.5} -5 {-h*.8} 0 {-h}C5 {-h*.8} 9 {-h*.5} 6 0Z", "#f2d36b")}{D(f"M-3.500 0C-6 {-h*.5} -3 {-h*.76} 0 {-h*.92}C3 {-h*.76} 6 {-h*.5} 3.500 0Z", c)}</g>'
+    return b + pot('#5b8dff', '#2f6bf2')
+
+def cactus():
+    b = D('M-13 -26H-20Q-24 -26 -24 -30V-42M13 -20H20Q25 -20 25 -25V-38', stroke=GD, sw=11) + R(-14, -66, 28, 70, 14, GR)
+    b += D('M-5 -56V-4M5 -56V-4', stroke=GL, sw=2.5) + ''.join(C(x, y, 4.5, '#ff5d73') for x, y in ((-6, -67), (6, -67), (0, -72))) + C(0, -66, 4, '#ffc533')
+    return b + pot('#ff7d8e', '#e8485f')
+
+def coin():
+    b = ''
+    for x, y, r, c in ((-20, -26, 11, GD), (20, -28, 11, GR), (-12, -48, 12, GR), (12, -52, 12, GL), (0, -32, 12, GD), (0, -68, 10, GR)):
+        b += D(f'M0 0Q{x*.3} {y*.6} {x} {y}', stroke=GD, sw=2.5) + C(x, y, r, c) + C(x - 1, y - 1, 2, '#ffffff99')
+    return b + pot('#ffc533', '#e5a50f')
+
+def frame(body):
+    b = R(9, 13, 180, 372, 34, '#e3dfd2') + R(0, 0, 180, 372, 34, '#17181c') + R(-3, 92, 4, 40, 2, '#17181c') + R(179, 108, 4, 54, 2, '#17181c') + R(8, 8, 164, 356, 27, '#fff')
+    return b + body + R(64, 15, 52, 14, 7, '#17181c') + R(66, 352, 48, 4, 2, '#17181c')
+
 def mini(kind):
-    b = R(6, 9, 150, 290, 24, '#e3e0d6') + R(0, 0, 150, 290, 24, '#17181c') + R(7, 7, 136, 276, 18, '#fff')
+    K, SOFT = '#17181c', '#8b8f9b'
     if kind == 0:
-        b += R(20, 28, 74, 12, 6, '#17181c')
-        for i in range(4):
-            x, y = 20 + (i % 2) * 58, 56 + (i // 2) * 82
-            b += R(x, y, 52, 60, 12, ('#fff0c7', '#dce8ff', '#ffe0e4', '#d8f3fd')[i]) + R(x, y + 66, 34, 6, 3, '#b9bbc4')
-            cx = x + 26
-            b += D(f'M{cx} {y+42}C{cx-18} {y+34} {cx-14} {y+14} {cx-10} {y+12}C{cx-2} {y+18} {cx} {y+28} {cx} {y+42}C{cx} {y+26} {cx+6} {y+16} {cx+12} {y+14}C{cx+18} {y+30} {cx+10} {y+38} {cx} {y+42}Z', '#2f9e62') + R(cx - 9, y + 40, 18, 12, 3, '#ff9338')
-        b += R(20, 236, 110, 30, 15, '#2f6bf2')
+        b = T('Plant shop', 20, 62, 21, 800, K) + C(150, 55, 11, '#eef0f4') + C(149, 54, 4, 'none', f'stroke="{K}" stroke-width="2"') + D('M152 57L155 60', stroke=K, sw=2)
+        items = ((snake, 'Snake', '#dfe9ff'), (monstera, 'Monstera', '#fff0c7'), (cactus, 'Cactus', '#ffe3e7'), (coin, 'Coin', '#dcf4e6'))
+        for i, (p, n, c) in enumerate(items):
+            x, y = 18 + i % 2 * 75, 78 + i // 2 * 128
+            b += R(x, y, 69, 92, 14, c) + G(p(), x + 34.5, y + 64, .62) + T(n, x + 2, y + 110, 13.5, 700, K)
+        return frame(b + R(89.5, 74.5, 76, 121, 17, 'none', 'stroke="#2f6bf2" stroke-width="3"') + ''.join(R(x - 4, y - 4, 8, 8, 2, '#fff', 'stroke="#2f6bf2" stroke-width="2.500"') for x in (89.5, 165.5) for y in (74.5, 195.5)))
     if kind == 1:
-        b += R(20, 24, 110, 120, 16, '#fff0c7')
-        b += D('M75 112C38 96 42 56 52 48C68 58 75 80 75 112C75 74 88 56 102 50C114 82 98 104 75 112Z', '#2f9e62') + R(58, 108, 34, 24, 5, '#ff9338')
-        b += R(20, 160, 84, 12, 6, '#17181c') + R(20, 182, 108, 7, 3.5, '#c9cbd3') + R(20, 196, 80, 7, 3.5, '#c9cbd3') + R(20, 236, 110, 30, 15, '#ff5d73')
-    if kind == 2:
-        b += C(75, 112, 36, '#d8f3fd') + D('M59 112L71 124L93 100', stroke='#2f6bf2', sw=9) + R(34, 172, 82, 12, 6, '#17181c') + R(28, 194, 94, 7, 3.5, '#c9cbd3') + R(20, 236, 110, 30, 15, '#17181c')
-    return b
+        b = f'<clipPath id="hero1"><path d="M8 35A27 27 0 0 1 35 8H145A27 27 0 0 1 172 35V196H8Z"/></clipPath><g clip-path="url(#hero1)">{R(8, 8, 164, 188, 0, "#fff0c7")}{C(90, 118, 66, "#ffe08a")}{R(8, 168, 164, 28, 0, "#ffd66b")}{G(monstera(), 90, 138, 1.36)}</g>'
+        b += T('Monstera', 20, 226, 21, 800, K) + T('$24', 160, 226, 19, 800, '#2f6bf2', 'end') + T('Loves bright rooms.', 20, 250, 13.5, 400, SOFT) + T('Water once a week.', 20, 268, 13.5, 400, SOFT)
+        return frame(b + R(18, 292, 144, 42, 21, '#ff5d73') + T('Buy', 90, 319, 17, 700, '#fff', 'middle'))
+    b = ''.join(f'<rect x="{x}" y="{y}" width="9" height="5" rx="2" fill="{c}" transform="rotate({r} {x} {y})"/>' for x, y, c, r in ((34, 66, '#ffc533', 30), (140, 62, '#ff5d73', -40), (28, 122, '#39c3f2', 70), (150, 118, '#ffc533', 20), (56, 48, '#2f6bf2', -20), (120, 46, '#2f9e62', 50), (42, 154, '#ff5d73', 10), (136, 152, '#2f6bf2', 60)))
+    b += C(90, 106, 42, '#dcf4e6') + C(90, 106, 31, GR) + D('M76 107L86 117L105 96', stroke='#fff', sw=7)
+    b += T('Order placed', 90, 186, 21, 800, K, 'middle') + T('It ships tomorrow.', 90, 207, 13.5, 400, SOFT, 'middle')
+    b += R(18, 224, 144, 56, 14, '#f4f5f8') + R(26, 232, 40, 40, 10, '#fff0c7') + G(monstera(), 46, 258, .3) + T('Monstera', 75, 249, 13.5, 700, K) + T('$24', 75, 267, 13, 400, SOFT)
+    return frame(b + R(18, 292, 144, 42, 21, K) + T('Track order', 90, 319, 16, 700, '#fff', 'middle'))
 
 def flow():
-    b = ''.join(G(mini(i), i * 222, (0, 26, 0)[i]) for i in range(3))
-    for d, c in (('M112 250C190 250 160 90 214 90', '#2f6bf2'), ('M334 277C412 277 382 90 436 90', '#ff5d73')):
-        b += D(d, stroke=c, sw=5) + mover(d, c, 2.4)
-    b += D('M204 80L216 90L204 100', stroke='#2f6bf2', sw=5) + D('M426 80L438 90L426 100', stroke='#ff5d73', sw=5)
-    return b + G(D('M0 0L0 34L9 26L16 41L23 38L16 23L28 22Z', '#17181c', '#fff', 3), 500, 262)
+    b = G(mini(0), 0, 0) + G(mini(1), 230, 24) + G(mini(2), 460, 0)
+    for d, c, tip in (('M166 135C226 135 170 200 222 200', '#2f6bf2', (224, 200)), ('M392 337C480 337 370 186 450 186', '#ff5d73', (454, 186))):
+        x, y = tip
+        b += D(d, stroke='#f6f4ec', sw=11) + D(d, stroke=c, sw=5) + D(f'M{x-11} {y-10}L{x} {y}L{x-11} {y+10}', stroke=c, sw=5) + C(*map(float, re.match(r'M(\S+) ([\d.]+)', d).groups()), 8, '#fff', f'stroke="{c}" stroke-width="4"') + mover(d, c, 2.4)
+    return b + G(D('M0 0L0 34L9 26L16 41L23 38L16 23L28 22Z', '#17181c', '#fff', 3), 346, 342)
 
 PA = 'Draw app screens on the web, press Publish, and the installed Android and iPhone app changes. No new store release.'
 TOOLS = 'Kotlin Multiplatform, Compose, TypeScript, PostgreSQL'
@@ -189,10 +224,10 @@ dots = lambda x0, y0, w, h: ''.join(C(x, y, 1.8, '#d6d2c5') for x in range(x0, w
 TOP = (28, 28, 0, 0)
 b = dots(560, 24, 1280, 480) + G(MARK, 60, 44, 1.25) + T('Panelark', 60, 192, 74, 800, '#17181c')
 b += P(PA, 62, 246, 28, 450, 1.4, 400, '#3b3d46') + T('Open source', 62, 446, 24, 700, '#2f6bf2')
-save('panelark', 1280, 480, b + G(flow(), 588, 84, 1.03), PALT, '#f6f4ec', TOP, join=True)
-b = dots(24, 528, 720, 890) + G(MARK, 48, 44, 1.4) + T('Panelark', 48, 222, 88, 800, '#17181c')
+save('panelark-cover', 1280, 480, b + G(flow(), 580, 48, 1.01), PALT, '#f6f4ec', TOP, join=True)
+b = dots(24, 528, 720, 980) + G(MARK, 48, 44, 1.4) + T('Panelark', 48, 222, 88, 800, '#17181c')
 b += P(PA, 50, 286, 36, 620, 1.36, 400, '#3b3d46') + T('Open source', 50, 506, 32, 700, '#2f6bf2')
-save('panelark-small', 720, 890, b + G(flow(), 44, 552, 1.04), PALT, '#f6f4ec', gap=14)
+save('panelark-cover-small', 720, 990, b + G(flow(), 40, 548, 1), PALT, '#f6f4ec', gap=14)
 OUTA = lambda x, y, c, k=1: G(D('M0 14L14 0M3 0H14V11', stroke=c, sw=3.4), x, y, k)
 for name, label, short, w, x in (('panelark-editor', 'Web editor and server', 'Web editor', 474, 62), ('panelark-library', 'Kotlin library for the app', 'Kotlin library', 806, 0)):
     b = T(label, x, 32, 28, 700, '#17181c') + OUTA(x + width(label, 28, 700) + 14, 14, '#17181c', 1.2)
