@@ -1,49 +1,22 @@
-<p align="center">
-  <picture>
-    <source media="(max-width: 700px)" srcset="assets/hero-small.svg">
-    <img src="assets/hero.svg" width="100%" alt="Muhammad Sheraz Sadiq, software engineer. I build mobile apps, the web portals beside them, and the servers behind both.">
-  </picture>
-</p>
+<p align="center"><a href="https://stroviq.com"><picture><source media="(max-width: 700px)" srcset="assets/hero-small.svg"><img src="assets/hero.svg" width="100%" align="top" alt="Muhammad Sheraz Sadiq, software engineer. I build mobile apps, web portals and AI agents, and the servers that run them. Stroviq, my software studio: stroviq.com"></picture></a></p>
 
-<p align="center">
-  <a href="mailto:sadiqmuhammadsheraz@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/email-dark.svg"><img src="assets/email-light.svg" height="40" alt="Email me"></picture></a>
-  &nbsp;
-  <a href="https://www.linkedin.com/in/msherazsadiq"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/linkedin-dark.svg"><img src="assets/linkedin-light.svg" height="40" alt="LinkedIn"></picture></a>
-</p>
+<p align="center"><a href="mailto:sadiqmuhammadsheraz@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/email-dark.svg"><img src="assets/email-light.svg" height="36" align="top" alt="Email me"></picture></a> <a href="https://www.linkedin.com/in/msherazsadiq"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/linkedin-dark.svg"><img src="assets/linkedin-light.svg" height="36" align="top" alt="LinkedIn"></picture></a> <a href="https://stroviq.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/stroviq-dark.svg"><img src="assets/stroviq-light.svg" height="36" align="top" alt="stroviq.com"></picture></a></p>
 
 ## What I'm building now
 
-<a href="https://github.com/msherazsadiq/Panelark">
-  <picture>
-    <source media="(max-width: 700px)" srcset="assets/panelark-small.svg">
-    <img src="assets/panelark.svg" width="100%" alt="Panelark, open source. Draw app screens on the web, press Publish, and the installed Android and iPhone app changes. No new store release.">
-  </picture>
-</a>
-
-Panelark has two parts: the [web editor and server](https://github.com/msherazsadiq/Panelark), and the [Kotlin Multiplatform library](https://github.com/msherazsadiq/Panelark-Mobile) that goes into the app. You run all of it on your own computer or server.
+<p><a href="https://github.com/msherazsadiq/Panelark"><picture><source media="(max-width: 700px)" srcset="assets/panelark-small.svg"><img src="assets/panelark.svg" width="100%" align="top" alt="Panelark, open source. Draw app screens on the web, press Publish, and the installed Android and iPhone app changes. No new store release."></picture></a><a href="https://github.com/msherazsadiq/Panelark"><picture><source media="(max-width: 700px)" srcset="assets/panelark-editor-small.svg"><img src="assets/panelark-editor.svg" width="50%" align="top" alt="Web editor and server"></picture></a><a href="https://github.com/msherazsadiq/Panelark-Mobile"><picture><source media="(max-width: 700px)" srcset="assets/panelark-library-small.svg"><img src="assets/panelark-library.svg" width="50%" align="top" alt="Kotlin library for the app"></picture></a></p>
 
 ## Selected work
 
-<p align="center">
-  <a href="https://github.com/msherazsadiq/DermaScan"><img src="assets/dermascan.svg" width="415" alt="DermaScan, final year project. Photograph a skin condition. A neural network reads it, then a chatbot explains. Kotlin, Python, Firebase."></a>
-  <img src="assets/sibolab.svg" width="415" alt="Sibolab Portal, client work. Runs a breath test lab: orders come in, kits ship, and reports go out to patients. React, Node.js, Shopify, AWS.">
-  <img src="assets/nimbuss.svg" width="415" alt="Nimbuss, for Android and iPhone. Watches a driver's health and activity through the day, so long shifts stay safe. Kotlin, HealthKit, Firebase.">
-  <img src="assets/companion-plus.svg" width="415" alt="Companion Plus, for Android. One app for doctors and patients that joins records from several hospital systems. Kotlin.">
-  <img src="assets/orders-portal.svg" width="415" alt="Orders Portal, client work, name kept private. Shop orders arrive by themselves, labels print, and every step sends its own email. React, FastAPI, Shopify, DHL, AWS.">
-  <a href="https://github.com/msherazsadiq/IPFSBlockchain"><img src="assets/ipfs-blockchain.svg" width="415" alt="IPFS Blockchain, open source, written in Go. Computers on a private network run a job and mine the result into a block."></a>
-</p>
-
-Smaller Android apps in Kotlin, each with an APK to try: [Healthify](https://github.com/msherazsadiq/Healthify) charts daily health habits, [Synote](https://github.com/msherazsadiq/Synote) keeps notes in sync, and [Artico](https://github.com/msherazsadiq/Artico) saves articles for reading offline.
+<p><a href="https://github.com/msherazsadiq/DermaScan"><picture><source media="(max-width: 700px)" srcset="assets/dermascan-small.svg"><img src="assets/dermascan.svg" width="59.84%" align="top" alt="DermaScan, final year project. Photograph a skin condition. A neural network reads it, then a chatbot explains. Kotlin, Python, Firebase."></picture></a><picture><source media="(max-width: 700px)" srcset="assets/sibolab-small.svg"><img src="assets/sibolab.svg" width="40.14%" align="top" alt="Sibolab Portal, client work. Runs a breath test lab: orders come in, kits ship, and reports go out to patients. React, Node.js, Shopify, AWS."></picture><br>
+<picture><source media="(max-width: 700px)" srcset="assets/nimbuss-small.svg"><img src="assets/nimbuss.svg" width="41.27%" align="top" alt="Nimbuss, for Android and iPhone. Watches a driver's health and activity through the day, so long shifts stay safe. Kotlin, HealthKit, Firebase."></picture><picture><source media="(max-width: 700px)" srcset="assets/companion-plus-small.svg"><img src="assets/companion-plus.svg" width="58.71%" align="top" alt="Companion Plus, for Android. One app for doctors and patients that joins records from several hospital systems. Kotlin."></picture><br>
+<picture><source media="(max-width: 700px)" srcset="assets/sibo-balance-small.svg"><img src="assets/sibo-balance.svg" width="59.84%" align="top" alt="SIBO Balance Portal, client work. Shop orders arrive by themselves, labels print, and every step sends its own email. React, FastAPI, Shopify, DHL, AWS."></picture><a href="https://github.com/msherazsadiq/IPFSBlockchain"><picture><source media="(max-width: 700px)" srcset="assets/ipfs-blockchain-small.svg"><img src="assets/ipfs-blockchain.svg" width="40.14%" align="top" alt="IPFS Blockchain, open source, in Go. Computers on a private network run a job and mine the result into a block."></picture></a><br>
+<picture><source media="(max-width: 700px)" srcset="assets/apps-small.svg"><img src="assets/apps.svg" width="100%" align="top" alt="Smaller Android apps in Kotlin, each with an APK to try"></picture><a href="https://github.com/msherazsadiq/Healthify"><picture><source media="(max-width: 700px)" srcset="assets/app-healthify-small.svg"><img src="assets/app-healthify.svg" width="33.33%" align="top" alt="Healthify charts your daily health habits"></picture></a><a href="https://github.com/msherazsadiq/Synote"><picture><source media="(max-width: 700px)" srcset="assets/app-synote-small.svg"><img src="assets/app-synote.svg" width="33.33%" align="top" alt="Synote keeps your notes in sync"></picture></a><a href="https://github.com/msherazsadiq/Artico"><picture><source media="(max-width: 700px)" srcset="assets/app-artico-small.svg"><img src="assets/app-artico.svg" width="33.33%" align="top" alt="Artico saves articles to read offline"></picture></a></p>
 
 ## What I work with
 
-<picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/tools-small-dark.svg">
-  <source media="(max-width: 700px)" srcset="assets/tools-small-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg">
-  <img src="assets/tools-light.svg" width="100%" alt="Mobile: Kotlin, Compose, Flutter, Swift. Web: React, TypeScript, Vite. Server: Node.js, FastAPI, .NET, Go. Data: PostgreSQL, MongoDB, Firebase. AI: TensorFlow, LiveKit, n8n. Cloud: AWS, Docker.">
-</picture>
+<p><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/tools-small-dark.svg"><source media="(max-width: 700px)" srcset="assets/tools-small-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/tools-dark.svg"><img src="assets/tools-light.svg" width="100%" align="top" alt="Mobile: Kotlin, Compose, Flutter, Swift. Web: React, TypeScript, Vite, JavaScript. Server: Node.js, FastAPI, .NET, Go. AI: Python, TensorFlow, LiveKit, n8n. Data: PostgreSQL, MongoDB, Firebase, Room. Cloud and tools: AWS, Docker, Git, Shopify."></picture></p>
 
 ## Education
 
-BS in Computer Science, National University of Computer and Emerging Sciences (NUCES), Pakistan. On the Dean's List twice.
+<p><picture><source media="(max-width: 700px)" srcset="assets/education-small.svg"><img src="assets/education.svg" width="100%" align="top" alt="BS in Computer Science, National University of Computer and Emerging Sciences (NUCES), Pakistan. Dean's List, twice."></picture></p>
