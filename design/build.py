@@ -1,4 +1,4 @@
-"""Draws the pictures in ../pictures. Text becomes outlines, so it looks the same everywhere.
+"""Draws the pictures in ../images. Text becomes outlines, so it looks the same everywhere.
 
 Run once:   npm install --no-save @fontsource/hanken-grotesk simple-icons
             pip install fonttools brotli uharfbuzz
@@ -10,7 +10,7 @@ from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODS = os.environ.get('MODS', HERE + '/node_modules')
-OUT = HERE + '/../pictures/'
+OUT = HERE + '/../images/'
 _fonts = {}
 
 def font(w):
@@ -46,14 +46,16 @@ def T(s, x, y, size, w=400, fill='#000', a='start'):
         d += pen; x += p.x_advance * k
     return f'<path fill="{fill}" d="{"".join(d)}"/>'
 
-def P(s, x, y, size, maxw, lh=1.38, w=400, fill='#000'):
+def lines(s, size, maxw, w=400):
     lines, cur = [], ''
     for word in s.split():
         t = (cur + ' ' + word).strip()
         if width(t, size, w) > maxw and cur: lines.append(cur); cur = word
         else: cur = t
-    lines.append(cur)
-    return ''.join(T(l, x, y + i * size * lh, size, w, fill) for i, l in enumerate(lines))
+    return lines + [cur]
+
+def P(s, x, y, size, maxw, lh=1.38, w=400, fill='#000'):
+    return ''.join(T(l, x, y + i * size * lh, size, w, fill) for i, l in enumerate(lines(s, size, maxw, w)))
 
 def R(x, y, w, h, r=0, fill='#000', extra=''):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" {extra}/>'
@@ -192,26 +194,23 @@ b = dots(24, 528, 720, 890) + G(MARK, 48, 44, 1.4) + T('Panelark', 48, 222, 88, 
 b += P(PA, 50, 286, 36, 620, 1.36, 400, '#3b3d46') + T('Open source', 50, 506, 32, 700, '#2f6bf2')
 save('panelark-small', 720, 890, b + G(flow(), 44, 552, 1.04), PALT, '#f6f4ec', gap=14)
 OUTA = lambda x, y, c, k=1: G(D('M0 14L14 0M3 0H14V11', stroke=c, sw=3.4), x, y, k)
-for name, label, short, c, left in (('panelark-editor', 'Web editor and server', 'Web editor', '#2f6bf2', True), ('panelark-library', 'Kotlin library for the app', 'Kotlin library', '#ff5d73', False)):
-    rad = (0, 0, 0, 28) if left else (0, 0, 28, 0)
-    x = 60 if left else 12
-    b = R(x, 6, 568, 84, 20, '#fff', 'stroke="#ded9cb" stroke-width="2"') + C(x + 44, 48, 10, c) + T(label, x + 72, 58, 28, 700, '#17181c') + OUTA(x + 518, 41, '#17181c', 1.2)
-    save(name, 640, 128, b, label, '#f6f4ec', rad, join=True)
-    b = C(62, 80, 17, c) + T(short, 102, 99, 54, 700, '#17181c') + OUTA(540, 66, '#17181c', 2)
-    save(name + '-small', 633, 160, b, label, '#f6f4ec', r=50, gap=10, side=7, dx=0 if left else 7)
+for name, label, short, w, x in (('panelark-editor', 'Web editor and server', 'Web editor', 474, 62), ('panelark-library', 'Kotlin library for the app', 'Kotlin library', 806, 0)):
+    b = T(label, x, 32, 28, 700, '#17181c') + OUTA(x + width(label, 28, 700) + 14, 14, '#17181c', 1.2)
+    save(name, w, 84, b, label, '#f6f4ec', (0, 0, 0, 28) if x else (0, 0, 28, 0), join=True)
+    for th, c in (('light', INK), ('dark', '#f0f3ff')):
+        save(f'{name}-small-{th}', w, 110, T(short, 0, 76, 54, 700, c) + OUTA(width(short, 54, 700) + 22, 42, c, 2.1), label)
 
 # ---------- cards ----------
-# Each card has a computer version and a phone version. Wide and narrow ones share a height, so they line up as a bento grid.
-def card(name, title, text, short, tag, bg, art, wide=False, place=None, ink=INK, soft=None, tagc=None, link=False, left=False):
-    w, side = 936 if wide else 640, 18 if left else 0
-    sx, ax, ay = place or ((1.4625, 0, -179) if wide else (1, 0, 80))
-    arrow = lambda x, y, k: OUTA(x, y, ink, k) if link else ''
-    b = G(art, ax, ay, sx) + T(title, 40, 82, 52, 800, ink) + P(text, 41, 134, 29, w - 80 if not wide else 700, 1.36, 400, soft or ink)
-    b += T(tag, 41, 134 + 29 * 1.36 * 2 + 10, 25, 700, tagc or ink) + arrow(w - 68, 46, 1.7)
+# Each card has a computer version and a phone version. Every row is 1594 wide and one height, so the cards line up as a bento grid.
+def card(name, title, text, short, tag, bg, art, w, place, ink=INK, soft=None, tagc=None, link=False, last=False):
+    k, dx = place
+    side = 0 if last else 18
+    b = G(art, dx, round(640 - 560 * k, 1), k) + T(title, 38, 80, 50, 800, ink) + P(text, 39, 130, 28, w - 74, 1.36, 400, soft or ink)
+    b += T(tag, 39, 130 + 38 * len(lines(text, 28, w - 74)) + 8, 24, 700, tagc or ink) + (OUTA(w - 62, 45, ink, 1.6) if link else '')
     save(name, w, 640, b, f'{title}. {text} {tag}', bg, gap=18, side=side)
-    k = 1.4625 if wide else 1
-    b = G(art, 0, 900 - 560 * k, k) + T(title, 44, 118, 78 if wide else 70, 800, ink) + P(short, 46, 200, 58, w - 90, 1.24, 400, soft or ink)
-    save(name + '-small', w, 900, b, f'{title}. {text} {tag}', bg, r=54, gap=18, side=side)
+    n = len(lines(title, 66, w - 60, 800))
+    b = G(art, dx, round(900 - 560 * k, 1), k) + P(title, 36, 100, 66, w - 60, 1.1, 800, ink) + P(short, 38, 100 + n * 73, 54, w - 66, 1.2, 400, soft or ink)
+    save(name + '-small', w, 900, b, f'{title}. {text} {tag}', bg, r=50, gap=18, side=side)
 
 # DermaScan
 skin = '<clipPath id="s"><rect x="236" y="262" width="236" height="330" rx="26"/></clipPath>'
@@ -221,7 +220,7 @@ a += ''.join(C(x, y, 4, '#d3936f') for x, y in ((276, 330), (430, 470), (290, 47
 a += D('M290 356V326H320M392 326H422V356M422 418V448H392M320 448H290V418', stroke='#fff', sw=7)
 a += '<rect class="m" x="292" y="332" width="128" height="4" rx="2" fill="#fff"><animate attributeName="y" values="332;438;332" dur="3.4s" repeatCount="indefinite"/></rect>'
 a += R(420, 366, 180, 96, 20, '#fff') + C(450, 398, 12, '#2f9e62') + D('M444 398L449 403L457 393', stroke='#fff', sw=4) + R(474, 392, 92, 12, 6, INK) + R(440, 428, 136, 10, 5, '#ffd9cd') + R(440, 428, 96, 10, 5, '#e2553c')
-card('dermascan', 'DermaScan', 'Photograph a skin condition. A neural network reads it, then a chatbot explains.', 'Checks skin photos with AI', 'Final year project', '#ff8d6d', a, True, (1.32, 100, -99), link=True, left=True)
+card('dermascan', 'DermaScan', 'Photograph a skin condition. A neural network reads it, then a chatbot explains.', 'Checks skin photos with AI', 'Final year project', '#ff8d6d', a, 846, (1.25, 40), link=True)
 
 # Sibolab
 a = D('M0 560V470H640V560Z', '#0a4b50')
@@ -230,7 +229,7 @@ a += ''.join(tube(48 + i * 72, v, c) for i, (v, c) in enumerate(((388, '#ffc93c'
 a += R(382, 252, 224, 260, 14, '#083c40') + R(372, 242, 224, 260, 14, '#fff') + R(394, 266, 110, 14, 7, INK) + R(394, 290, 72, 9, 4.5, '#b9d5d3')
 a += D('M394 424H574M394 390H574M394 356H574', stroke='#dcebea', sw=3) + D('M396 416C430 412 440 402 462 372S500 326 520 342S552 392 572 398', stroke='#ff6b57', sw=7) + ''.join(C(x, y, 8, '#0f6a70') for x, y in ((396, 416), (462, 372), (520, 342), (572, 398)))
 a += R(394, 446, 120, 9, 4.5, '#b9d5d3') + R(394, 466, 160, 9, 4.5, '#b9d5d3')
-card('sibolab', 'Sibolab Portal', 'Runs a breath test lab: orders come in, kits ship, and reports go out to patients.', 'Runs a breath test lab', 'Client work', '#0f6a70', a, ink='#fff', soft='#dff3f1', tagc='#ffc93c')
+card('sibolab', 'Sibolab Portal', 'Runs a breath test lab: orders come in, kits ship, and reports go out to patients.', 'Runs a breath test lab', 'Client work', '#0f6a70', a, 730, (1.141, 0), '#fff', '#dff3f1', '#ffc93c', last=True)
 
 # SIBO Balance
 a = D('M0 560V478H640V560Z', '#eda90f') + R(0, 470, 640, 14, 0, INK) + ''.join(C(40 + i * 80, 498, 15, INK) + C(40 + i * 80, 498, 6, '#ffc93c') for i in range(8))
@@ -239,7 +238,7 @@ def box(x, y, s):
 a += box(34, 300, 1) + box(420, 334, .8)
 a += R(296, 262, 98, 64, 18, '#fff') + D('M322 326L330 346L350 326Z', '#fff') + D('M324 294L338 308L366 280', stroke='#2743f5', sw=8)
 a += D('M282 420H396', stroke=INK, sw=6, extra='stroke-dasharray="1 16"') + D('M388 406L404 420L388 434', stroke=INK, sw=6)
-card('sibo-balance', 'SIBO Balance Portal', 'Shop orders arrive by themselves, labels print, and every step sends its own email.', 'Shop orders in, parcels out', 'Client work', '#ffc93c', a, True, left=True)
+card('sibo-balance', 'SIBO Balance Portal', 'Shop orders arrive by themselves, labels print, and every step sends its own email.', 'Shop orders in, parcels out', 'Client work', '#ffc93c', a, 700, (1.094, 0))
 
 # Nimbuss
 a = C(520, 270, 38, '#ffe6a3') + ''.join(C(x, y, r, '#8e9ce0') for x, y, r in ((420, 236, 3), (470, 300, 2.5), (600, 330, 3), (60, 262, 3), (190, 246, 2.5), (330, 262, 3)))
@@ -248,7 +247,7 @@ a += D('M296 404H344L560 560H80Z', '#141a36') + ''.join(D(f'M{320-w} {y}H{320+w}
 a += G(D('M18 40L34 8Q38 0 48 0H112Q122 0 126 8L142 40Z', '#ff8d6d') + D('M34 38L46 12H114L126 38Z', '#141a36') + R(0, 36, 160, 56, 16, '#ff6b57') + R(14, 84, 28, 26, 7, '#0c1024') + R(118, 84, 28, 26, 7, '#0c1024') + R(12, 52, 32, 14, 7, '#ffe6a3') + R(116, 52, 32, 14, 7, '#ffe6a3') + R(58, 60, 44, 16, 4, '#fff'), 352, 414, .92)
 hr = 'M0 318H150L172 318L188 272L212 366L232 296L246 318H640'
 a += D(hr, stroke='#7ff0c0', sw=6) + mover(hr, '#fff', 3.4)
-card('nimbuss', 'Nimbuss', 'Watches a driver’s health and activity through the day, so long shifts stay safe.', 'Keeps drivers healthy on shift', 'Android and iPhone', '#182046', a, ink='#fff', soft='#d5dcfb', tagc='#7ff0c0', left=True)
+card('nimbuss', 'Nimbuss', 'Watches a driver’s health and activity through the day, so long shifts stay safe.', 'Driver health, live', 'Android and iPhone', '#182046', a, 519, (.95, -60), '#fff', '#d5dcfb', '#7ff0c0')
 
 # Companion Plus
 def sheet(x, y, c, rot=0):
@@ -259,7 +258,7 @@ a += ''.join(D(p, stroke='#6a49d8', sw=5) for p in paths) + mover(paths[0], '#ff
 a += sheet(52, 232, '#ff6b57', -5) + sheet(74, 352, '#2743f5', 4)
 a += R(340, 246, 250, 268, 26, '#a992e8') + R(330, 236, 250, 268, 26, INK) + R(342, 248, 226, 244, 18, '#fff') + C(384, 292, 24, '#ffc93c') + C(384, 285, 9, INK) + D('M368 308A16 14 0 0 1 400 308Z', INK) + R(420, 276, 110, 13, 6.5, INK) + R(420, 298, 74, 9, 4.5, '#cfc4ee')
 a += R(360, 334, 92, 62, 14, '#ffe0da') + R(460, 334, 92, 62, 14, '#dfe6ff') + D('M374 368H390L398 350L410 384L418 368H438', stroke='#e2553c', sw=5) + D('M478 382V366M498 382V350M518 382V360M536 382V356', stroke='#2743f5', sw=7) + R(360, 414, 192, 9, 4.5, '#cfc4ee') + R(360, 434, 150, 9, 4.5, '#cfc4ee') + R(360, 456, 100, 22, 11, '#6a49d8')
-card('companion-plus', 'Companion Plus', 'One app for doctors and patients that joins records from several hospital systems.', 'Joins records from many hospitals', 'Android', '#e4daff', a, True, (1.25, 80, -60), tagc='#5533c4')
+card('companion-plus', 'Companion Plus', 'One app for doctors and patients that joins records from several hospital systems.', 'Shared patient records', 'Android', '#e4daff', a, 519, (.84, -14), tagc='#5533c4')
 
 # IPFS blockchain
 N = [(320, 300), (92, 352), (548, 352), (150, 486), (490, 486)]
@@ -268,24 +267,23 @@ a = C(600, 200, 170, '#a9ecc9') + ''.join(D(f'M{N[i][0]} {N[i][1]}L{N[j][0]} {N[
 def cube(x, y, s, c, l, r): return G(D('M0 -50L44 -25L0 0L-44 -25Z', l) + D('M-44 -25L0 0V50L-44 25Z', c) + D('M44 -25L0 0V50L44 25Z', r), x, y, s)
 cs = (('#2743f5', '#8ea2ff', '#1a2fb8'), ('#ff6b57', '#ffb0a3', '#c94333'), ('#ffc93c', '#ffe59b', '#d99c10'), ('#0f6a70', '#57b3b3', '#0a4b50'), ('#6a49d8', '#b6a1f7', '#4a2fa8'))
 a += ''.join(mover(f'M{N[i][0]} {N[i][1]}L{N[j][0]} {N[j][1]}', INK, 2.8, k * .5) for k, (i, j) in enumerate(((0, 4), (1, 3), (2, 3)))) + ''.join(cube(x, y, (1.0, .86, .86, .8, .8)[i], *cs[i]) for i, (x, y) in enumerate(N))
-card('ipfs-blockchain', 'IPFS Blockchain', 'Computers on a private network run a job and mine the result into a block.', 'Peers mine shared work', 'Open source, in Go', '#c5f5dc', a, tagc='#0b6b45', link=True)
+card('ipfs-blockchain', 'IPFS Blockchain', 'Computers on a private network run a job and mine the result into a block.', 'Peers mine shared work', 'Open source, in Go', '#c5f5dc', a, 519, (.86, -16), tagc='#0b6b45', link=True, last=True)
 
-# ---------- three small apps in one long card ----------
-HEAD = 'Smaller Android apps in Kotlin, each with an APK to try'
+# ---------- three small apps in one card, cut in three so each part has its own link ----------
+HEAD = 'Small Android apps'
+SUB = 'Written in Kotlin, each with an APK you can install and try today.'
 ROSE = '#ffd9e0'
-save('apps', 1280, 92, T(HEAD, 60, 66, 31, 800, INK), HEAD, ROSE, (28, 28, 0, 0), join=True)
-save('apps-small', 720, 160, P(HEAD, 44, 68, 40, 640, 1.25, 800, INK), HEAD, ROSE, gap=14)
 ICONS = {
     'healthify': ('Healthify', 'Charts your daily health habits', 'Health', '#ff6b57', D('M14 52H34L44 26L60 78L70 52H90', stroke='#fff', sw=8)),
     'synote': ('Synote', 'Keeps your notes in sync', 'Notes', '#2743f5', R(28, 22, 48, 60, 8, '#fff') + R(37, 36, 30, 6, 3, '#2743f5') + R(37, 49, 30, 6, 3, '#2743f5') + R(37, 62, 18, 6, 3, '#2743f5')),
     'artico': ('Artico', 'Saves articles to read offline', 'Reading', '#ffc93c', D('M32 22H72V84L52 68L32 84Z', INK))}
 for i, (k, (t, d, sh, c, ic)) in enumerate(ICONS.items()):
-    b = R(12 + (i == 0) * 28, 10, 427 - 24 - (i != 1) * 28, 150, 22, '#fff')
-    x = 34 + (i == 0) * 28
-    b += G(R(0, 0, 104, 104, 28, c) + ic, x, 45, .77) + T(t, x + 98, 72, 30, 800, INK) + P(d, x + 98, 104, 22, 205, 1.3, 400, '#4a4f68')
-    save('app-' + k, 427, 194, b, f'{t}. {d}', ROSE, (0, 0, 28 * (i == 2), 28 * (i == 0)), 18, join=True)
-    b = G(R(0, 0, 104, 104, 28, c) + ic, 131, 48, 1.4) + T(t, 204, 278, 62, 800, INK, 'middle')
-    save('app-' + k + '-small', 408, 330, b, f'{t}. {d}', ROSE, r=60, gap=20, side=19, dx=i * 9.5)
+    x = (32, 18, 4)[i]
+    b = G(T(HEAD, 38, 80, 50, 800, INK) + P(SUB, 39, 130, 28, 800, 1.36, 400, INK), -292 * i)
+    b += R(x, 244, 256, 358, 26, '#fff') + G(R(0, 0, 104, 104, 28, c) + ic, x + 24, 270, 1.35) + T(t, x + 24, 466, 36, 800, INK) + P(d, x + 24, 508, 26, 220, 1.3, 400, '#4a4f68')
+    save('app-' + k, 292, 640, b, f'{t}. {d}', ROSE, (28 * (i == 0), 28 * (i == 2), 28 * (i == 2), 28 * (i == 0)), 18, join=True)
+    b = G(R(0, 0, 104, 104, 28, c) + ic, 45, 300, 1.8) + T(t, 138.7, 590, 54, 800, INK, 'middle')  # phone: three tiles of their own
+    save('app-' + k + '-small', 277.4, 900, b, f'{t}. {d}', ROSE, r=50, gap=18, side=14.6, dx=i * 7.3)
 
 # ---------- buttons and tools, for light and dark pages ----------
 THEMES = {'light': (INK, '#59607a', BLUE, '#fff', '#f1f4ff', '#dde4ff'), 'dark': ('#f0f3ff', '#9aa4c4', SUN, INK, '#161c33', '#262f52')}
