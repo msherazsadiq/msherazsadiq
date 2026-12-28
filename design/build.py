@@ -159,36 +159,35 @@ MARK = '<path d="M14 24V3A21 21 0 0 1 35 24Z" fill="#FFC533"/><path d="M14 24H45
 
 def cloud(x, y, k): return G(D('M22 44A22 22 0 0 1 24 0A32 32 0 0 1 84 -8A26 26 0 0 1 112 44Z', '#fff'), x, y, k)
 
-def ribbon(points, sw):
-    """The three-colour ribbon from the Panelark videos. points is a chain of curves; yellow starts first, then blue, then pink."""
-    pts = []
-    for a, b, c, d in points:
-        for i in range(40):
-            t = i / 40; u = 1 - t
-            pos = [u**3*a[k] + 3*u*u*t*b[k] + 3*u*t*t*c[k] + t**3*d[k] for k in (0, 1)]
-            tan = [3*u*u*(b[k]-a[k]) + 6*u*t*(c[k]-b[k]) + 3*t*t*(d[k]-c[k]) for k in (0, 1)]
-            n = (tan[0]**2 + tan[1]**2) ** .5
-            pts.append((*pos, -tan[1] / n, tan[0] / n))
-    out = ''
-    for off, start, c in ((-1, 0, '#FFC533'), (0, 9, '#2F6BF2'), (1, 18, '#FF5D73')):
-        d = 'M' + 'L'.join(f'{x + nx * off * sw:.1f} {y + ny * off * sw:.1f}' for x, y, nx, ny in pts[start:])
-        out += f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{sw + .6}" stroke-linejoin="round"/>'
-    return out
+# Same movement as the Panelark flying-bird Lottie: the wing flips over its base line and the tail swings.
+# Three beats, then a glide. Off for people who ask for less motion.
+FLY = """<style>
+.wing{transform-origin:14px 24px;animation:wing 4.6s ease-in-out infinite}
+.tail{transform-origin:14px 46px;animation:tail 4.6s ease-in-out infinite}
+.lift{animation:lift 4.6s ease-in-out infinite}
+@keyframes wing{0%,14%,28%,42%,100%{transform:scaleY(1)}7%,21%,35%{transform:scaleY(-.7)}}
+@keyframes tail{0%,7%,14%,21%,28%,35%,42%,100%{transform:rotate(0)}3.5%,17.5%,31.5%{transform:rotate(-8deg)}10.5%,24.5%,38.5%{transform:rotate(8deg)}}
+@keyframes lift{0%,100%{transform:translateY(0)}42%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){.wing,.tail,.lift{animation:none}}
+</style>"""
+LARK = ('<path class="tail" d="M14 38V55H0A17 17 0 0 1 14 38Z" fill="#39C3F2"/><path d="M14 24H45A31 31 0 0 1 14 55Z" fill="#2F6BF2"/>'
+        '<path d="M37 24V15A9 9 0 0 1 55 15V24Z" fill="#FF5D73"/><path d="M55 14L64 19L55 24Z" fill="#FF9338"/><circle cx="46" cy="15.5" r="2.3" fill="#fff"/>'
+        '<path class="wing" d="M14 24V3A21 21 0 0 1 35 24Z" fill="#FFC533"/>')
 
 def delivery():
     """The lark brings a new panel to the phone. 640 wide, 400 high."""
     K, LINE_ = '#17181c', '#e6e3d9'
     panel = R(6, 8, 172, 104, 20, '#e3dfd2') + R(0, 0, 172, 104, 20, '#ff5d73') + C(38, 40, 18, '#ffc533') + R(70, 28, 78, 11, 5.5, '#fff') + R(70, 48, 50, 9, 4.5, '#ffb3bd') + R(20, 74, 132, 14, 7, '#fff')
     b = cloud(306, 34, .66) + cloud(292, 344, .76)
-    b += G(ribbon((((10, 384), (70, 398), (104, 352), (66, 306)), ((66, 306), (32, 265), (-22, 268), (-14, 206)), ((-14, 206), (-6, 144), (40, 106), (104, 106))), 4.5), 24)
+    b += G(D('M-6 378C60 400 118 372 104 322S30 276 44 200', stroke='#cfcabb', sw=5, extra='stroke-dasharray="1 14"'), 24)
     # phone, with a space waiting
     b += G(R(12, 16, 216, 392, 44, '#e3dfd2') + R(0, 0, 216, 392, 44, K) + R(10, 10, 196, 372, 35, '#fff') + R(76, 20, 64, 17, 8.5, K)
         + R(28, 58, 92, 16, 8, K) + C(178, 66, 11, LINE_)
         + f'<rect x="22" y="94" width="172" height="104" rx="20" fill="#fff1f3" stroke="#ff5d73" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"><animate attributeName="stroke-dashoffset" values="0;-26" dur="2.4s" repeatCount="indefinite"/></rect>'
         + R(22, 214, 80, 72, 18, '#d9e6ff') + R(114, 214, 80, 72, 18, '#fff0c7') + R(22, 304, 172, 44, 22, '#2f6bf2') + R(76, 321, 64, 10, 5, '#fff'), 412, 4)
     # the lark and its panel
-    bird = D('M218 72L156 190M218 72L280 190', stroke=K, sw=3.5) + G(MARK, 26, 14, 3) + G(panel, 132, 186)
-    return b + f'<g transform="translate(24 0)"><g>{bird}<animateTransform attributeName="transform" type="translate" values="0 0;0 -9;0 0" dur="3.6s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/></g></g>'
+    bird = D('M218 72L156 190M218 72L280 190', stroke=K, sw=3.5) + G(LARK, 26, 14, 3) + G(panel, 132, 186)
+    return FLY + b + f'<g transform="translate(24 4)"><g class="lift">{bird}</g></g>'
 
 PA = 'Draw app screens on the web, press Publish, and the installed Android and iPhone app changes. No new store release.'
 TOOLS = 'Kotlin Multiplatform, Compose, TypeScript, PostgreSQL'
@@ -196,10 +195,10 @@ PALT = 'Panelark. Open source. ' + PA + ' ' + TOOLS
 TOP = (28, 28, 0, 0)
 b = T('Panelark', 58, 142, 86, 800, '#17181c')
 b += P(PA, 62, 206, 30, 480, 1.4, 400, '#3b3d46') + T('Open source', 62, 446, 24, 700, '#2f6bf2')
-save('panelark-wave', 1280, 480, b + G(delivery(), 580, 44, 1.02), PALT, '#f6f4ec', TOP, join=True)
+save('panelark-fly', 1280, 480, b + G(delivery(), 580, 44, 1.02), PALT, '#f6f4ec', TOP, join=True)
 b = T('Panelark', 46, 124, 96, 800, '#17181c')
 b += P(PA, 50, 190, 36, 620, 1.36, 400, '#3b3d46') + T('Open source', 50, 410, 32, 700, '#2f6bf2')
-save('panelark-wave-small', 720, 880, b + G(delivery(), 38, 446, 1), PALT, '#f6f4ec', gap=14)
+save('panelark-fly-small', 720, 880, b + G(delivery(), 38, 446, 1), PALT, '#f6f4ec', gap=14)
 OUTA = lambda x, y, c, k=1: G(D('M0 14L14 0M3 0H14V11', stroke=c, sw=3.4), x, y, k)
 for name, label, short, w, x in (('panelark-editor', 'Web editor and server', 'Web editor', 474, 62), ('panelark-library', 'Kotlin library for the app', 'Kotlin library', 806, 0)):
     b = T(label, x, 32, 28, 700, '#17181c') + OUTA(x + width(label, 28, 700) + 14, 14, '#17181c', 1.2)
