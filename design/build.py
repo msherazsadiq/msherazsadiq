@@ -1,4 +1,4 @@
-"""Draws the pictures in ../assets. Text becomes outlines, so it looks the same everywhere.
+"""Draws the pictures in ../pictures. Text becomes outlines, so it looks the same everywhere.
 
 Run once:   npm install --no-save @fontsource/hanken-grotesk simple-icons
             pip install fonttools brotli uharfbuzz
@@ -10,7 +10,7 @@ from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODS = os.environ.get('MODS', HERE + '/node_modules')
-OUT = HERE + '/../assets/'
+OUT = HERE + '/../pictures/'
 _fonts = {}
 
 def font(w):
