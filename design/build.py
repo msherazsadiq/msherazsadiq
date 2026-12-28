@@ -180,7 +180,7 @@ def delivery():
     K, LINE_ = '#17181c', '#e6e3d9'
     panel = R(6, 8, 172, 104, 20, '#e3dfd2') + R(0, 0, 172, 104, 20, '#ff5d73') + C(38, 40, 18, '#ffc533') + R(70, 28, 78, 11, 5.5, '#fff') + R(70, 48, 50, 9, 4.5, '#ffb3bd') + R(20, 74, 132, 14, 7, '#fff')
     b = cloud(306, 34, .66) + cloud(292, 344, .76)
-    b += G(ribbon((((226, 340), (150, 396), (34, 388), (6, 300)), ((6, 300), (-18, 224), (-2, 106), (104, 106))), 12), 24)
+    b += G(ribbon((((10, 384), (70, 398), (104, 352), (66, 306)), ((66, 306), (32, 265), (-22, 268), (-14, 206)), ((-14, 206), (-6, 144), (40, 106), (104, 106))), 4.5), 24)
     # phone, with a space waiting
     b += G(R(12, 16, 216, 392, 44, '#e3dfd2') + R(0, 0, 216, 392, 44, K) + R(10, 10, 196, 372, 35, '#fff') + R(76, 20, 64, 17, 8.5, K)
         + R(28, 58, 92, 16, 8, K) + C(178, 66, 11, LINE_)
@@ -196,10 +196,10 @@ PALT = 'Panelark. Open source. ' + PA + ' ' + TOOLS
 TOP = (28, 28, 0, 0)
 b = T('Panelark', 58, 142, 86, 800, '#17181c')
 b += P(PA, 62, 206, 30, 480, 1.4, 400, '#3b3d46') + T('Open source', 62, 446, 24, 700, '#2f6bf2')
-save('panelark-ribbon', 1280, 480, b + G(delivery(), 580, 44, 1.02), PALT, '#f6f4ec', TOP, join=True)
+save('panelark-wave', 1280, 480, b + G(delivery(), 580, 44, 1.02), PALT, '#f6f4ec', TOP, join=True)
 b = T('Panelark', 46, 124, 96, 800, '#17181c')
 b += P(PA, 50, 190, 36, 620, 1.36, 400, '#3b3d46') + T('Open source', 50, 410, 32, 700, '#2f6bf2')
-save('panelark-ribbon-small', 720, 880, b + G(delivery(), 38, 446, 1), PALT, '#f6f4ec', gap=14)
+save('panelark-wave-small', 720, 880, b + G(delivery(), 38, 446, 1), PALT, '#f6f4ec', gap=14)
 OUTA = lambda x, y, c, k=1: G(D('M0 14L14 0M3 0H14V11', stroke=c, sw=3.4), x, y, k)
 for name, label, short, w, x in (('panelark-editor', 'Web editor and server', 'Web editor', 474, 62), ('panelark-library', 'Kotlin library for the app', 'Kotlin library', 806, 0)):
     b = T(label, x, 32, 28, 700, '#17181c') + OUTA(x + width(label, 28, 700) + 14, 14, '#17181c', 1.2)
